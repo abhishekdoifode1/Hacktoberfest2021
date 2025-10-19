@@ -1,0 +1,69 @@
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.ArrayDeque;
+import java.util.List;
+
+/**
+ * Definition for singly-linked list.
+ * public class ListNode {
+ * int val;
+ * ListNode next;
+ * ListNode() {}
+ * ListNode(int val) { this.val = val; }
+ * ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+ * }
+ */
+class Solution {
+    public int[] nextLargerNodes(ListNode head) {
+        // Step 1: Convert Linked List to ArrayList to easily access elements by index
+        List<Integer> listValues = new ArrayList<>();
+        ListNode current = head;
+        while (current != null) {
+            listValues.add(current.val);
+            current = current.next;
+        }
+
+        int n = listValues.size();
+        int[] result = new int[n];
+        
+        // Stack to store the *indices* of the nodes (elements in listValues) 
+        // that are waiting for their next greater element.
+        // This is a monotonic decreasing stack (it stores indices of values in 
+        // listValues that are in decreasing order).
+        Deque<Integer> stack = new ArrayDeque<>(); 
+        
+        // Step 2: Use Monotonic Stack to find the next greater element
+        // We iterate through the list of values from left to right (index i)
+        for (int i = 0; i < n; i++) {
+            int currentValue = listValues.get(i);
+            
+            // While the stack is NOT empty AND the value at the index on top of the stack 
+            // is smaller than the currentValue:
+            // The currentValue is the 'Next Greater Node' for the element at the stack's top index.
+            while (!stack.isEmpty() && listValues.get(stack.peek()) < currentValue) {
+                int indexToUpdate = stack.pop(); // Get the index of the node whose answer we found
+                result[indexToUpdate] = currentValue; // Set its next greater node value
+            }
+            
+            // Push the current node's index onto the stack. 
+            // It is now a candidate for being the 'Next Greater Node' for nodes before it.
+            stack.push(i);
+        }
+        
+        // Nodes corresponding to indices remaining in the stack don't have a 
+        // 'Next Greater Node' to their right, so their result value remains 0 (default in int array).
+        
+        return result;
+    }
+}
+
+// You'd typically need the ListNode class definition for this to compile, e.g.:
+/*
+class ListNode {
+    int val;
+    ListNode next;
+    ListNode() {}
+    ListNode(int val) { this.val = val; }
+    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+*/
